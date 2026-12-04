@@ -1,23 +1,22 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: postgres-secret
+  name: postgres-18-secret
   labels:
-    app: postgres
-  namespace: vpc-test    
+    app: postgres-18
+  namespace: vpc-test
 data:
-  POSTGRES_DB: email_db
   POSTGRES_USER: POSTGRES_USER_NAME
   POSTGRES_PASSWORD: POSTGRES_USER_PASSWORD
 ---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: postgres-volume
+  name: postgres-18-volume
   labels:
     type: local
-    app: postgres
-  namespace: vpc-test       
+    app: postgres-18
+  namespace: vpc-test
 spec:
   storageClassName: manual
   capacity:
@@ -25,17 +24,18 @@ spec:
   accessModes:
     - ReadWriteMany
   hostPath:
-    path: /data/postgresql
+    path: /data/postgresql-18
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: postgres-volume-claim
+  name: postgres-18-volume-claim
   labels:
-    app: postgres
-  namespace: vpc-test       
+    app: postgres-18
+  namespace: vpc-test
 spec:
   storageClassName: manual
+  volumeName: postgres-18-volume
   accessModes:
     - ReadWriteMany
   resources:
@@ -45,44 +45,44 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: postgres
-  namespace: vpc-test     
+  name: postgres-18
+  namespace: vpc-test
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: postgres
+      app: postgres-18
   template:
     metadata:
       labels:
-        app: postgres
+        app: postgres-18
     spec:
       containers:
         - name: postgres
-          image: 'postgres:14'
+          image: 'postgres:18'
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5432
           envFrom:
             - configMapRef:
-                name: postgres-secret            
+                name: postgres-18-secret
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
+            - mountPath: /var/lib/postgresql
               name: postgresdata
       volumes:
         - name: postgresdata
           persistentVolumeClaim:
-            claimName: postgres-volume-claim
+            claimName: postgres-18-volume-claim
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: postgres
+  name: postgres-18
   labels:
-    app: postgres
-  namespace: vpc-test       
+    app: postgres-18
+  namespace: vpc-test
 spec:
   ports:
     - port: 5432
   selector:
-    app: postgres
+    app: postgres-18
